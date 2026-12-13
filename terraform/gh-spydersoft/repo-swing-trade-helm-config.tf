@@ -18,10 +18,9 @@ resource "github_repository" "swing_trade_helm_config" {
   has_wiki                    = true
   is_template                 = false
   topics                      = []
-  visibility                  = "private"
+  visibility                  = "public"
   vulnerability_alerts        = false
   web_commit_signoff_required = false
 }
 
-# No github_branch_protection resource: branch protection on private
-# repositories is not available on the org's free GitHub plan.
+# No github_branch_protection resource: CI pushes image tags straight to main.

@@ -50,9 +50,8 @@ resource "github_branch_protection" "platform_helm_config_main" {
   # and process-cicd.ps1's GitHub-App-connection pushes bypass fine; this
   # step's checkout doesn't), so it was rejected with GH006. Removed the
   # PR-required rule entirely instead of chasing bypass-allowlist config,
-  # matching pitstop-helm-config/techradar-helm-config (private repos,
-  # where branch protection isn't available on this plan at all -- so
-  # they never had this rule in the first place). Force-push/deletion
+  # matching pitstop-helm-config/techradar-helm-config, which never had this
+  # rule. Force-push/deletion
   # protection stays in place.
 
   required_status_checks {
