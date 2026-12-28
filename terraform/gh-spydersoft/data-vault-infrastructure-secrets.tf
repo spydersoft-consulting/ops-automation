@@ -1,6 +1,6 @@
-data "vault_kv_secret_v2" "github-terraform" {
+data "vault_kv_secret_v2" "github-terraform-app" {
   mount = "secrets-infra"
-  name  = "github/terraform"
+  name  = "github/terraform-app"
 }
 
 data "vault_kv_secret_v2" "github-sonar" {

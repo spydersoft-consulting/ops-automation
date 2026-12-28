@@ -26,7 +26,6 @@ pr:
       - .devops/pipeline-gh-spydersoft.yaml
 
 variables:
-  - group: "terraform-gh-spydersoft"
   - group: "terraform-s3-backend"
   - group: "terraform-hcvault"
 
@@ -35,4 +34,3 @@ extends:
   parameters:
     tofuDirectory: "terraform/gh-spydersoft"
     addVaultAuthentication: true
-    addGithubToken: true

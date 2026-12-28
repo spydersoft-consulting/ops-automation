@@ -36,10 +36,6 @@ $env:ARM_CLIENT_ID = $armCreds.appId
 $env:ARM_CLIENT_SECRET = $armCreds.password
 $env:ARM_TENANT_ID = $armCreds.tenant_id
 
-$githubCreds = Get-VaultData -path "secrets-infra/github/terraform"
-$env:GITHUB_OWNER = $githubCreds.user
-$env:GITHUB_TOKEN = $githubCreds.token
-
 $vaultAppRole = Get-VaultData -path "secrets-infra/hcvault/approle/terraform-approle"
 $env:TF_VAR_vault_approle_role_id = $vaultAppRole.app_role_id
 $env:TF_VAR_vault_approle_secret_id = $vaultAppRole.secret_id

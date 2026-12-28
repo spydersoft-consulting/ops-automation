@@ -24,5 +24,9 @@ provider "vault" {
 
 provider "github" {
   owner = "spydersoft-consulting"
-  token = var.github_token
+  app_auth {
+    id              = data.vault_kv_secret_v2.github-terraform-app.data["app_id"]
+    installation_id = data.vault_kv_secret_v2.github-terraform-app.data["installation_id"]
+    pem_file        = data.vault_kv_secret_v2.github-terraform-app.data["private_key"]
+  }
 }
