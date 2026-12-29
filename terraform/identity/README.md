@@ -69,17 +69,18 @@ for example `tofu import spydersoftidentity_client.example my-client-id`.
 
 ## Swing Trade
 
-`swing-trade.tf` manages the `swingtrade` scope and API resource and three
+`swing-trade.tf` manages the `swingtrade` and `swingtrade.read` scopes, the API resource and four
 clients (`swingtrade-web`, `swingtrade-claude-connector`,
-`swingtrade-claude-code`). Their secrets are read from Vault, never written in
+`swingtrade-claude-code`, `swingtrade-homelens`). Their secrets are read from Vault, never written in
 this repository (`swing-trade-vault.tf` has the `vault kv put` commands):
 
 | Vault path (mount `secrets-k8`) | Fields | Used by |
 | --- | --- | --- |
 | `swing-trade/<env>/auth` | `authority`, `client_id`, `client_secret` | the `swingtrade-web` client here, and the app's ExternalSecret |
 | `swing-trade/<env>/claude-connector` | `client_secret` | the `swingtrade-claude-connector` client; paste it into Claude's connector settings |
+| `swing-trade/<env>/homelens` | `client_secret` | the `swingtrade-homelens` client; paste it into the HomeLens connection |
 
-Create both entries in each environment **before** the first apply: a missing
+Create all three entries in each environment **before** the first apply: a missing
 Vault entry fails the plan for every object in this directory. The pipeline's
 AppRole needs read access to `secrets-k8/data/swing-trade/*`. The plain secret
 values end up in the Terraform state (the provider has no write-only
