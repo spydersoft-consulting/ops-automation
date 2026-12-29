@@ -23,6 +23,14 @@ resource "spydersoftidentity_scope" "swingtrade" {
   show_in_discovery_document = false
 }
 
+resource "spydersoftidentity_scope" "swingtrade_read" {
+  count = local.everywhere
+
+  name                       = "swingtrade.read"
+  display_name               = "Swing Trade API (read only)"
+  show_in_discovery_document = false
+}
+
 # Naming the resource "swingtrade" makes the access token carry aud=swingtrade
 # when the scope is requested. user_claims puts the role claim into the access
 # token, which is where the API reads it.
@@ -31,7 +39,7 @@ resource "spydersoftidentity_api_resource" "swingtrade" {
 
   name         = "swingtrade"
   display_name = "Swing Trade API"
-  scopes       = [spydersoftidentity_scope.swingtrade[0].name]
+  scopes       = [spydersoftidentity_scope.swingtrade[0].name, spydersoftidentity_scope.swingtrade_read[0].name]
   user_claims  = ["sub", "role"]
 }
 
@@ -120,6 +128,28 @@ resource "spydersoftidentity_client" "swingtrade_claude_code" {
   redirect_uris         = ["http://127.0.0.1", "http://localhost", "https://claude.ai/api/mcp/auth_callback"]
 }
 
+# The HomeLens plugin: confidential, authorization code + PKCE, read only. The
+# redirect is the HomeLens instance, which is the same one in both environments.
+# Refresh tokens are reused and expire only after 30 days unused.
+resource "spydersoftidentity_client" "swingtrade_homelens" {
+  count = local.everywhere
+
+  client_id                       = "swingtrade-homelens"
+  client_name                     = "HomeLens (Swing Trade)"
+  require_consent                 = false
+  require_pkce                    = true
+  allow_plain_text_pkce           = false
+  require_client_secret           = true
+  allow_offline_access            = true
+  refresh_token_usage             = 0
+  refresh_token_expiration        = 0
+  sliding_refresh_token_lifetime  = 2592000
+  absolute_refresh_token_lifetime = 0
+  allowed_grant_types             = ["authorization_code"]
+  allowed_scopes                  = ["offline_access", spydersoftidentity_scope.swingtrade_read[0].name]
+  redirect_uris                   = ["https://homelens.mattgerega.net/api/v1/oauth/callback"]
+}
+
 # --- Client secrets, read from Vault ---------------------------------------
 # The values are never written in this repository. Terraform reads them from
 # Vault (swing-trade-vault.tf) and the identity server hashes them. The plain
@@ -141,4 +171,12 @@ resource "spydersoftidentity_client_secret" "swingtrade_claude_connector" {
   client      = spydersoftidentity_client.swingtrade_claude_connector[0].id
   value       = data.vault_kv_secret_v2.swingtrade_claude_connector.data["client_secret"]
   description = "managed by terraform; source: Vault secrets-k8/swing-trade/${var.environment}/claude-connector"
+}
+
+resource "spydersoftidentity_client_secret" "swingtrade_homelens" {
+  count = local.everywhere
+
+  client      = spydersoftidentity_client.swingtrade_homelens[0].id
+  value       = data.vault_kv_secret_v2.swingtrade_homelens.data["client_secret"]
+  description = "managed by terraform; source: Vault secrets-k8/swing-trade/${var.environment}/homelens"
 }
